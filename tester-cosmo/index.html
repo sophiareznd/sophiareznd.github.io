@@ -10,8 +10,9 @@
   html, body { margin: 0; height: 100%; }
   body {
     --fundo: #FF6CA4; --texto: #FDE8EE;
+    --ui: #2a2a2a;  /* cor das informações do painel: escura em fundo claro, clara em fundo escuro */
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    color: #2a2a2a; background: var(--fundo);
+    color: var(--ui); background: var(--fundo);
     display: flex; min-height: 100vh; overflow: hidden;
     transition: background .25s ease;
   }
@@ -23,18 +24,20 @@
     display: flex; flex-direction: column; gap: 28px;
     transition: background .25s ease;
   }
+  body.escuro { --ui: #f4f4f4; }
+  body.escuro .painel { background: color-mix(in srgb, var(--fundo) 86%, #fff); }
   .ferramentas { display: flex; gap: 12px; }
   .ferramentas button {
     flex: 1; height: 48px; font: inherit; font-size: 20px; color: inherit;
-    background: transparent; border: 1px solid rgba(0,0,0,.25); cursor: pointer;
+    background: transparent; border: 1px solid color-mix(in srgb, var(--ui) 30%, transparent); cursor: pointer;
   }
-  .ferramentas button[aria-pressed="true"] { border-color: #2a2a2a; }
+  .ferramentas button[aria-pressed="true"] { border-color: var(--ui); }
   .ferramentas svg { width: 14px; height: 14px; vertical-align: -1px; }
 
   .linhas { display: flex; flex-direction: column; }
   .linha {
     display: flex; justify-content: space-between; align-items: center;
-    height: 46px; font-size: 14px; border-bottom: 1px solid rgba(0,0,0,.18);
+    height: 46px; font-size: 14px; border-bottom: 1px solid color-mix(in srgb, var(--ui) 22%, transparent);
   }
   .linha select {
     font: inherit; color: inherit; background: transparent; border: 0; outline: 0;
@@ -43,15 +46,17 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%232a2a2a' stroke-width='1.6'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right center;
   }
+  body.escuro .linha select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f4f4f4' stroke-width='1.6'/%3E%3C/svg%3E"); }
+  .linha option { color: #2a2a2a; background: #fff; }
 
   .alinhar { display: flex; justify-content: space-between; padding: 4px 0; }
-  .alinhar button { background: none; border: 0; padding: 4px; cursor: pointer; opacity: .35; }
+  .alinhar button { color: inherit; background: none; border: 0; padding: 4px; cursor: pointer; opacity: .35; }
   .alinhar button[aria-pressed="true"] { opacity: 1; }
   .alinhar svg { width: 24px; height: 16px; display: block; }
 
   .cor { position: relative; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
   .amostra-cor {
-    width: 26px; height: 26px; border: 1px solid rgba(0,0,0,.35); background: var(--c); cursor: pointer; padding: 0;
+    width: 26px; height: 26px; border: 1px solid color-mix(in srgb, var(--ui) 45%, transparent); background: var(--c); cursor: pointer; padding: 0;
   }
   .paleta {
     position: absolute; right: 0; bottom: 34px; z-index: 5; display: none; gap: 6px; padding: 8px;
@@ -87,7 +92,7 @@
   <div class="ferramentas">
     <button type="button" id="editar" aria-pressed="false" title="Edit text">T+</button>
     <button type="button" id="selecionar" aria-pressed="true" title="Select">
-      <svg viewBox="0 0 14 14"><path d="M2 1l9 6.5-4 .7 2.3 4.3-1.6.8L5.4 9 2 11.8z" fill="#2a2a2a"/></svg>
+      <svg viewBox="0 0 14 14"><path d="M2 1l9 6.5-4 .7 2.3 4.3-1.6.8L5.4 9 2 11.8z" fill="currentColor"/></svg>
     </button>
   </div>
 
@@ -98,9 +103,9 @@
   </div>
 
   <div class="alinhar" role="group">
-    <button type="button" data-al="left" title="Align left"><svg viewBox="0 0 24 16"><path d="M0 2h24M0 8h16M0 14h20" stroke="#2a2a2a" stroke-width="2"/></svg></button>
-    <button type="button" data-al="center" title="Align center"><svg viewBox="0 0 24 16"><path d="M0 2h24M4 8h16M2 14h20" stroke="#2a2a2a" stroke-width="2"/></svg></button>
-    <button type="button" data-al="right" title="Align right"><svg viewBox="0 0 24 16"><path d="M0 2h24M8 8h16M4 14h20" stroke="#2a2a2a" stroke-width="2"/></svg></button>
+    <button type="button" data-al="left" title="Align left"><svg viewBox="0 0 24 16"><path d="M0 2h24M0 8h16M0 14h20" stroke="currentColor" stroke-width="2"/></svg></button>
+    <button type="button" data-al="center" title="Align center"><svg viewBox="0 0 24 16"><path d="M0 2h24M4 8h16M2 14h20" stroke="currentColor" stroke-width="2"/></svg></button>
+    <button type="button" data-al="right" title="Align right"><svg viewBox="0 0 24 16"><path d="M0 2h24M8 8h16M4 14h20" stroke="currentColor" stroke-width="2"/></svg></button>
   </div>
 
   <div class="cor"><span data-t="text">Text Color</span><button type="button" class="amostra-cor" data-alvo="texto"></button><div class="paleta"></div></div>
@@ -109,7 +114,7 @@
 
 <main class="palco">
   <div class="caixa">
-    <div class="texto" contenteditable="plaintext-only" spellcheck="false">COSMO</div>
+    <div class="texto" contenteditable="plaintext-only" spellcheck="false">COSMO, PLEASE</div>
   </div>
 </main>
 
@@ -141,6 +146,13 @@
     const a = document.createElement('span'); a.className = 'alca'; a.style.left = x + '%'; a.style.top = y + '%'; caixa.appendChild(a);
   });
 
+  // fundo escuro? (luminância relativa) → as informações do painel ficam claras
+  const escuro = hex => {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.25;
+  };
+
   const desenhar = () => {
     texto.style.fontSize = estado.tamanho + 'px';
     texto.style.lineHeight = estado.entrelinha === 'auto' ? '1.1' : estado.entrelinha;
@@ -148,6 +160,7 @@
     texto.style.textAlign = estado.alinhar;
     corpo.style.setProperty('--texto', estado.texto);
     corpo.style.setProperty('--fundo', estado.fundo);
+    corpo.classList.toggle('escuro', escuro(estado.fundo));
     tamanho.value = estado.tamanho; entrelinha.value = estado.entrelinha; espaco.value = estado.espaco;
     document.querySelectorAll('[data-al]').forEach(b => b.setAttribute('aria-pressed', b.dataset.al === estado.alinhar));
     document.querySelectorAll('.amostra-cor').forEach(b => b.style.setProperty('--c', estado[b.dataset.alvo]));
