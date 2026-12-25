@@ -151,6 +151,7 @@ const projetos = [
       { par: ['imagens/projetos/maismais/fotos-adesivos.jpg?v=2', 'imagens/projetos/maismais/fotos-notebook.jpg'], largura: 100 },
       { src: 'imagens/projetos/maismais/fotos-outdoor.jpg', largura: 87 },
       { src: 'imagens/projetos/maismais/fotos-caminhando.jpg', menor: true },
+      'imagens/projetos/maismais/fotos-banca.jpg',                    // foto na banca com os objetos (100%)
       'imagens/projetos/maismais/video-01.mp4',
       { revista: 'imagens/projetos/maismais/revista', paginas: 108, tamanho: [500, 625] }
     ]
