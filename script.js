@@ -392,6 +392,7 @@ const projetos = [
     descricao_en: 'AMA (Friends of the Autistic Association) is a non-profit organization founded by a group of parents to provide support and care to families of autistic individuals. The project was a redesign of the existing visual identity, focused on sensitivity and humanity.<br><br>From the concept of pieces that connect, the graphic system represents diversity within the spectrum and the collective construction of care: different shapes, different rhythms, different needs.',
     imagens: [
       'imagens/projetos/ama/video-logo.mp4',                          // animação do logo (100%)
+      'imagens/projetos/ama/cracha.jpg',                              // crachá (id)
       { src: 'imagens/projetos/ama/fotos-02.jpg', largura: 90 },        // pôsteres
       { src: 'imagens/projetos/ama/video-tipografia.mp4', largura: 50 },
       { src: 'imagens/projetos/ama/area-seguranca.jpg', largura: 60 },  // área de segurança
