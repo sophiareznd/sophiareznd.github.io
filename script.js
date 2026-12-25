@@ -391,12 +391,13 @@ const projetos = [
     descricao: 'A AMA (Associação de Amigos do Autista) é uma entidade sem fins lucrativos criada por um grupo de pais para oferecer apoio e acolhimento a famílias de pessoas autistas. O projeto foi uma reformulação da identidade visual existente, com foco em sensibilidade e humanidade.<br><br>A partir do conceito de peças que se conectam, o sistema gráfico representa a diversidade dentro do espectro e a construção coletiva do cuidado: diferentes formas, diferentes ritmos, diferentes necessidades.',
     descricao_en: 'AMA (Friends of the Autistic Association) is a non-profit organization founded by a group of parents to provide support and care to families of autistic individuals. The project was a redesign of the existing visual identity, focused on sensitivity and humanity.<br><br>From the concept of pieces that connect, the graphic system represents diversity within the spectrum and the collective construction of care: different shapes, different rhythms, different needs.',
     imagens: [
-      'imagens/projetos/ama/video-logo.mp4',        // animação do logo (no lugar do logo parado)
-      'imagens/projetos/ama/video-tipografia.mp4',
-      'imagens/projetos/ama/video-paleta.mp4',
-      'imagens/projetos/ama/fotos-02.jpg',
-      'imagens/projetos/ama/fotos-03.jpg',
-      'imagens/projetos/ama/fotos-04.jpg'
+      'imagens/projetos/ama/video-logo.mp4',                          // animação do logo (100%)
+      { src: 'imagens/projetos/ama/fotos-02.jpg', largura: 90 },        // pôsteres
+      { src: 'imagens/projetos/ama/area-seguranca.jpg', largura: 60 },  // área de segurança
+      { src: 'imagens/projetos/ama/video-tipografia.mp4', largura: 50 },
+      { src: 'imagens/projetos/ama/video-paleta.mp4', largura: 70 },
+      { src: 'imagens/projetos/ama/fotos-03.jpg', largura: 90 },        // aplicações
+      { src: 'imagens/projetos/ama/fotos-04.jpg', largura: 90 }         // van
     ]
   }
 ];
