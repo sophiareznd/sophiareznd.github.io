@@ -66,7 +66,7 @@
   .paleta button { width: 22px; height: 22px; border: 1px solid rgba(0,0,0,.2); background: var(--c); cursor: pointer; padding: 0; }
 
   /* variações de letra: botões desenhados com a própria letra alternativa */
-  .variacoes { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .variacoes { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
   .variacoes div { display: flex; gap: 6px; }
   .variacoes button {
     width: 30px; height: 30px; padding: 0; cursor: pointer; color: inherit; background: transparent;
@@ -92,7 +92,7 @@
   .selecionado .alca { display: block; }
   .texto {
     font-family: 'Cosmo', serif; color: var(--texto); outline: 0;
-    white-space: pre-wrap; overflow-wrap: anywhere; caret-color: var(--texto);
+    white-space: pre-wrap; overflow-wrap: break-word; caret-color: var(--texto);
     transition: color .25s ease;
   }
 
@@ -153,7 +153,7 @@
   const CORES = ['#FF6CA4', '#BC467C', '#FEB938', '#7FEFC7', '#86ADF2', '#FDE8EE', '#FFFFFF', '#2A2A2A'];
   const corpo = document.body, texto = document.querySelector('.texto'), caixa = document.querySelector('.caixa');
   const estado = { tamanho: 120, entrelinha: 'auto', espaco: 0, alinhar: 'center', texto: '#FF6CA4', fundo: '#FDE8EE' };
-  if (innerWidth < 700) estado.tamanho = 96;
+  if (innerWidth < 700) estado.tamanho = 64;
 
   // opções dos menus
   const preencher = (sel, valores, rotulo) => {

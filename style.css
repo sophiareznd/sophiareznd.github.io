@@ -822,117 +822,21 @@ body:has(#projeto-expandido.ativa) #rodape {
   touch-action: pan-y;
 }
 
-/* testador da fonte Cosmo (página do projeto Cosmo) */
-@font-face {
-  font-family: 'Cosmo';
-  src: url('fontes/Cosmo-Regular.otf') format('opentype');
-  font-display: swap;
-}
-
+/* testador da fonte Cosmo (página do projeto Cosmo): a página tester-cosmo/ dentro de um iframe */
 .testador {
   margin-bottom: 24px;
-  padding: 28px 32px 36px;
-  border: 1px solid #FF568D;
+}
+
+.testador iframe {
+  display: block;
+  width: 100%;
+  height: 420px;
+  border: 0;
   border-radius: 10px;
 }
 
-.testador-controles {
-  display: flex;
-  gap: 40px;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  padding-bottom: 24px;
-  border-bottom: 1px solid #FF568D;
-}
-
-.testador-controles label {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 13px;
-  color: #777;
-}
-
-.testador-controles b {
-  font-weight: 400;
-  color: #222;
-  margin-left: 6px;
-}
-
-.testador-campo {
-  flex: 1 1 280px;
-}
-
-.testador-campo input {
-  font: inherit;
-  font-size: 16px;
-  color: #222;
-  padding: 10px 12px;
-  border: 1px solid #FF568D;
-  border-radius: 6px;
-  outline: none;
-}
-
-.testador-campo input:focus {
-  border-color: #FF568D;
-}
-
-/* bolinhas para trocar a cor do texto do testador */
-.testador-cores {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 13px;
-  color: #777;
-}
-
-.testador-cores div {
-  display: flex;
-  gap: 8px;
-  padding: 3px 0;
-}
-
-.testador-bolinha {
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  background: var(--bolinha);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12) inset;
-  cursor: pointer;
-  transition: transform 0.15s ease;
-}
-
-/* a primeira bolinha é a cor normal do texto (preto no claro, branco no escuro) */
-.testador-bolinha.padrao { background: #222; }
-body.escuro .testador-bolinha.padrao { background: #ececec; }
-
-.testador-bolinha:hover { transform: scale(1.12); }
-.testador-bolinha[aria-checked="true"] { border-color: #fff; box-shadow: 0 0 0 2px #FF568D; }
-body.escuro .testador-bolinha[aria-checked="true"] { border-color: #141414; }
-
-.testador-tamanho {
-  flex: 0 1 260px;
-}
-
-.testador-tamanho input {
-  width: 100%;
-  accent-color: #FF568D;
-}
-
-.testador-amostra {
-  margin-top: 28px;
-  font-family: 'Cosmo', serif;
-  line-height: 1.1;
-  color: #222;
-  overflow-wrap: anywhere;
-  min-height: 1.1em;
-}
-
-@media (max-width: 600px) {
-  .testador { padding: 20px 18px 24px; }
-  .testador-controles { gap: 20px; }
+@media (max-width: 700px) {
+  .testador iframe { height: 720px; }  /* no celular o painel fica em cima do texto */
 }
 
 /* faixa de cores do Emilie: tira fininha com cantos retos */
@@ -1564,8 +1468,6 @@ body.escuro .cv-btn { color: #dcdcdc; }
 body.escuro .card-titulo,
 body.escuro .exp-titulo,
 body.escuro .exp-olho,
-body.escuro .testador-amostra,
-body.escuro .testador-controles b,
 body.escuro .exp-meta dd,
 body.escuro .exp-rec dd,
 body.escuro .exp-nav-link { color: #ececec; }
@@ -1573,14 +1475,12 @@ body.escuro .card-desc,
 body.escuro .exp-meta dt,
 body.escuro .exp-rec dt,
 body.escuro .exp-rec dd.exp-rec-desc,
-body.escuro .testador-controles label,
 body.escuro .revista-dica { color: #9a9a9a; }
 body.escuro .exp-subtitulo,
 body.escuro .exp-desc { color: #d0d0d0; }
 body.escuro .exp-tags li { color: #c4c4c4; background: #2a2a2a; }
 body.escuro .exp-about-btn { color: #ececec; background: rgba(48, 48, 48, 0.9); }
 body.escuro .exp-about-btn:hover { background: rgba(70, 70, 70, 0.95); }
-body.escuro .testador-campo input { color: #ececec; background: #1d1d1d; }
 body.escuro .exp-meta,
 body.escuro .exp-nav { border-top-color: #333; }
 body.escuro .exp-revista { background: #141414; }

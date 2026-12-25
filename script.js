@@ -576,75 +576,12 @@ const observadorVideos = new IntersectionObserver(entradas => {
 }, { rootMargin: '400px 0px' });
 
 /* ── TESTADOR DA FONTE COSMO ──
-   A fonte só tem A–Z, vírgula, ponto, espaço e "•". Tudo vira caixa alta, acentos perdem
-   o acento (á → A, ç → C) e qualquer outro caractere é descartado. */
-const COSMO_TEXTO = 'A COSMOPOLITAN PLEASE';
-let cosmoTexto = COSMO_TEXTO;
-let cosmoTamanho = 40;
-// cores da Cosmo escolhidas pela Sophia ('' = cor normal do texto)
-const COSMO_CORES = [
-  { cor: '#BC467C', pt: 'Vinho', en: 'Wine' },   // no lugar do preto
-  { cor: '#FF6CA4', pt: 'Rosa', en: 'Pink' },
-  { cor: '#FEB938', pt: 'Laranja', en: 'Orange' },
-  { cor: '#7FEFC7', pt: 'Verde-água', en: 'Aqua' },
-  { cor: '#86ADF2', pt: 'Azul', en: 'Blue' }
-];
-let cosmoCor = '#BC467C';
-
-function filtrarCosmo(texto) {
-  return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z ,.•]/g, '');
-}
-
+   É a mesma página que vai incorporada no Behance (tester-cosmo/index.html), dentro de um iframe.
+   Em português ela recebe ?lang=pt para traduzir os rótulos do painel. */
 function criarTestador(en) {
   const box = document.createElement('div');
   box.className = 'testador';
-  box.innerHTML = `
-    <div class="testador-controles">
-      <label class="testador-campo">
-        <span>${en ? 'Type here' : 'Escreva aqui'}</span>
-        <input type="text" spellcheck="false" autocomplete="off" maxlength="120">
-      </label>
-      <div class="testador-cores" role="radiogroup" aria-label="${en ? 'Color' : 'Cor'}">
-        <span>${en ? 'Color' : 'Cor'}</span>
-        <div>${COSMO_CORES.map(c => `<button type="button" role="radio" class="testador-bolinha${c.cor ? '' : ' padrao'}" data-cor="${c.cor}" style="${c.cor ? '--bolinha:' + c.cor : ''}" aria-label="${en ? c.en : c.pt}" title="${en ? c.en : c.pt}"></button>`).join('')}</div>
-      </div>
-      <label class="testador-tamanho">
-        <span>${en ? 'Size' : 'Tamanho'} <b></b></span>
-        <input type="range" min="16" max="${innerWidth < 600 ? 120 : 220}" step="1">
-      </label>
-    </div>
-    <p class="testador-amostra"></p>`;
-  const campo = box.querySelector('input[type=text]');
-  const faixa = box.querySelector('input[type=range]');
-  const amostra = box.querySelector('.testador-amostra');
-  const numero = box.querySelector('b');
-
-  const bolinhas = [...box.querySelectorAll('.testador-bolinha')];
-  const atualizar = () => {
-    amostra.style.color = cosmoCor;
-    bolinhas.forEach(b => b.setAttribute('aria-checked', b.dataset.cor === cosmoCor));
-    amostra.textContent = cosmoTexto || ' ';
-    amostra.style.fontSize = cosmoTamanho + 'px';
-    numero.textContent = cosmoTamanho;
-  };
-  campo.value = cosmoTexto;
-  faixa.value = cosmoTamanho;
-  campo.addEventListener('input', () => {
-    const pos = campo.selectionStart;
-    const antes = campo.value;
-    const limpo = filtrarCosmo(antes);
-    if (limpo !== antes) {
-      campo.value = limpo;
-      // mantém o cursor no lugar, descontando o que foi removido antes dele
-      const novaPos = filtrarCosmo(antes.slice(0, pos)).length;
-      campo.setSelectionRange(novaPos, novaPos);
-    }
-    cosmoTexto = campo.value;
-    atualizar();
-  });
-  faixa.addEventListener('input', () => { cosmoTamanho = +faixa.value; atualizar(); });
-  bolinhas.forEach(b => b.addEventListener('click', () => { cosmoCor = b.dataset.cor; atualizar(); }));
-  atualizar();
+  box.innerHTML = `<iframe src="/tester-cosmo/${en ? '' : '?lang=pt'}" title="${en ? 'Cosmo font type tester' : 'Testador da fonte Cosmo'}" loading="lazy"></iframe>`;
   return box;
 }
 
