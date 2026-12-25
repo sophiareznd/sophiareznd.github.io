@@ -583,13 +583,13 @@ let cosmoTexto = COSMO_TEXTO;
 let cosmoTamanho = 40;
 // cores da Cosmo escolhidas pela Sophia ('' = cor normal do texto)
 const COSMO_CORES = [
-  { cor: '', pt: 'Cor do texto', en: 'Text color' },
+  { cor: '#BC467C', pt: 'Vinho', en: 'Wine' },   // no lugar do preto
   { cor: '#FF6CA4', pt: 'Rosa', en: 'Pink' },
   { cor: '#FEB938', pt: 'Laranja', en: 'Orange' },
   { cor: '#7FEFC7', pt: 'Verde-água', en: 'Aqua' },
   { cor: '#86ADF2', pt: 'Azul', en: 'Blue' }
 ];
-let cosmoCor = '';
+let cosmoCor = '#BC467C';
 
 function filtrarCosmo(texto) {
   return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z ,.•]/g, '');
