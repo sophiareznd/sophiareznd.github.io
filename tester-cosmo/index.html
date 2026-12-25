@@ -62,7 +62,7 @@
     position: absolute; right: 0; bottom: 34px; z-index: 5; display: none; gap: 6px; padding: 8px;
     background: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.18);
   }
-  .paleta.aberta { display: flex; }
+  .paleta.aberta { display: grid; grid-template-columns: repeat(4, 22px); }
   .paleta button { width: 22px; height: 22px; border: 1px solid rgba(0,0,0,.2); background: var(--c); cursor: pointer; padding: 0; }
 
   /* variações de letra: botões desenhados com a própria letra alternativa */
@@ -77,6 +77,9 @@
   /* (o atalho "font" dos botões zera o font-feature-settings, por isso o seletor mais forte) */
   .ss01, .variacoes button.ss01 { font-feature-settings: "ss01"; }
   .ss02, .variacoes button.ss02 { font-feature-settings: "ss02"; }
+
+  .dica { margin: -8px 0 0; font-size: 11px; line-height: 1.3; opacity: .75; transition: opacity .2s; }
+  .dica.pisca { opacity: 1; text-decoration: underline; }
 
   /* área do texto */
   .palco { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; overflow: hidden; }
@@ -126,6 +129,7 @@
     <button type="button" class="ss01" data-letra="O" data-ss="ss01" aria-pressed="false" title="Alternate O 1">O</button>
     <button type="button" class="ss02" data-letra="O" data-ss="ss02" aria-pressed="false" title="Alternate O 2">O</button>
   </div></div>
+  <p class="dica" data-t="dica">Click a letter in the text, then pick an alternate.</p>
 
   <div class="cor"><span data-t="text">Text Color</span><button type="button" class="amostra-cor" data-alvo="texto"></button><div class="paleta"></div></div>
   <div class="cor"><span data-t="bg">Background Color</span><button type="button" class="amostra-cor" data-alvo="fundo"></button><div class="paleta"></div></div>
@@ -142,13 +146,13 @@
   const pt = new URLSearchParams(location.search).get('lang') === 'pt';
   if (pt) {
     document.documentElement.lang = 'pt-BR';
-    const t = { size: 'Tamanho:', leading: 'Entrelinha:', tracking: 'Espaçamento:', text: 'Cor do texto', bg: 'Cor do fundo', alt: 'Alternativas:' };
+    const t = { size: 'Tamanho:', leading: 'Entrelinha:', tracking: 'Espaçamento:', text: 'Cor do texto', bg: 'Cor do fundo', alt: 'Alternativas:', dica: 'Clique numa letra do texto e escolha uma alternativa.' };
     document.querySelectorAll('[data-t]').forEach(e => e.textContent = t[e.dataset.t]);
   }
 
   const CORES = ['#FF6CA4', '#BC467C', '#FEB938', '#7FEFC7', '#86ADF2', '#FDE8EE', '#FFFFFF', '#2A2A2A'];
   const corpo = document.body, texto = document.querySelector('.texto'), caixa = document.querySelector('.caixa');
-  const estado = { tamanho: 120, entrelinha: 'auto', espaco: 0, alinhar: 'center', alt: { M: '', O: '' }, texto: '#FF6CA4', fundo: '#FDE8EE' };
+  const estado = { tamanho: 120, entrelinha: 'auto', espaco: 0, alinhar: 'center', texto: '#FF6CA4', fundo: '#FDE8EE' };
   if (innerWidth < 700) estado.tamanho = 96;
 
   // opções dos menus
@@ -225,48 +229,91 @@
 
   // a fonte só tem A–Z, vírgula, ponto, espaço e "•": o resto some e tudo vira caixa alta
   const filtrar = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z ,.•]/g, '');
-  // o texto é redesenhado letra por letra: cada M ou O com variação ganha um <span> com o ss01/ss02
-  const montar = str => {
+  // cada letra guarda a sua variação ('' = normal, 'ss01' ou 'ss02'), na mesma ordem do texto
+  let alts = [];
+  let selecao = null;  // última seleção dentro do texto, em letras: [início, fim]
+
+  const montar = () => {
+    const str = texto.textContent;
     texto.textContent = '';
     let solto = '';
     const soltar = () => { if (solto) { texto.append(solto); solto = ''; } };
-    for (const ch of str) {
-      const ss = estado.alt[ch];
+    [...str].forEach((ch, i) => {
+      const ss = alts[i];
       if (ss) { soltar(); const sp = document.createElement('span'); sp.className = ss; sp.textContent = ch; texto.append(sp); }
       else solto += ch;
-    }
+    });
     soltar();
   };
-  // posição do cursor contada em letras (funciona com o texto dividido em vários pedaços)
-  const lerCursor = () => {
-    const s = getSelection(); if (!s.rangeCount || !texto.contains(s.anchorNode)) return null;
-    const r = s.getRangeAt(0).cloneRange(); r.setStart(texto, 0); return r.toString();
+  // posição (em letras) de um ponto do texto
+  const posicao = (no, desloc) => { const r = document.createRange(); r.setStart(texto, 0); r.setEnd(no, desloc); return r.toString().length; };
+  const lerSelecao = () => {
+    const s = getSelection(); if (!s.rangeCount) return null;
+    const r = s.getRangeAt(0); if (!texto.contains(r.startContainer) || !texto.contains(r.endContainer)) return null;
+    return [posicao(r.startContainer, r.startOffset), posicao(r.endContainer, r.endOffset)];
   };
-  const porCursor = pos => {
+  const ponto = pos => {
     const andar = document.createTreeWalker(texto, NodeFilter.SHOW_TEXT);
-    let no, resta = pos;
-    while ((no = andar.nextNode())) {
-      if (resta <= no.length) { const r = document.createRange(); r.setStart(no, resta); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return; }
-      resta -= no.length;
-    }
+    let no, resta = pos, ultimo = null;
+    while ((no = andar.nextNode())) { if (resta <= no.length) return [no, resta]; resta -= no.length; ultimo = no; }
+    return ultimo ? [ultimo, ultimo.length] : [texto, 0];
   };
-  const redesenhar = () => {
-    const antes = lerCursor();
-    const limpo = filtrar(texto.textContent);
-    montar(limpo);
-    if (antes !== null) porCursor(filtrar(antes).length);
+  const marcar = ([a, b]) => {
+    const r = document.createRange(); r.setStart(...ponto(a)); r.setEnd(...ponto(b));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
   };
-  texto.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });  // uma linha só (quebra sozinha)
-  texto.addEventListener('input', redesenhar);
 
-  // botões de variação: o M liga/desliga; os dois O se alternam (só um por vez)
+  // ao digitar: filtra, e as variações das letras que não mudaram ficam onde estavam
+  let anterior = texto.textContent;
+  texto.addEventListener('input', () => {
+    const sel = lerSelecao();
+    const bruto = texto.textContent, limpo = filtrar(bruto);
+    const velho = [...anterior], novo = [...limpo];
+    let ini = 0; while (ini < velho.length && ini < novo.length && velho[ini] === novo[ini]) ini++;
+    let fim = 0; while (fim < velho.length - ini && fim < novo.length - ini && velho[velho.length - 1 - fim] === novo[novo.length - 1 - fim]) fim++;
+    alts = [...alts.slice(0, ini), ...Array(novo.length - ini - fim).fill(''), ...alts.slice(velho.length - fim, velho.length)];
+    texto.textContent = limpo; anterior = limpo;
+    montar();
+    if (sel) { const p = [...filtrar(bruto.slice(0, sel[1]))].length; marcar([p, p]); }
+    atualizarBotoes();
+  });
+  texto.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });  // uma linha só (quebra sozinha)
+
+  // guarda a seleção para os botões saberem em quais letras agir
+  document.addEventListener('selectionchange', () => { const s = lerSelecao(); if (s) { selecao = s; atualizarBotoes(); } });
+
+  // letras em que o botão age: as selecionadas; com o cursor parado, a letra logo antes dele (ou a logo depois)
+  const letrasAlvo = letra => {
+    if (!selecao) return [];
+    const chars = [...texto.textContent];
+    let [a, b] = selecao;
+    if (a === b) {
+      if (chars[a - 1] === letra) return [a - 1];
+      if (chars[a] === letra) return [a];
+      return [];
+    }
+    const lista = []; for (let i = a; i < b; i++) if (chars[i] === letra) lista.push(i);
+    return lista;
+  };
+
   const botoesAlt = [...document.querySelectorAll('.variacoes button')];
-  botoesAlt.forEach(b => b.addEventListener('click', () => {
-    const { letra, ss } = b.dataset;
-    estado.alt[letra] = estado.alt[letra] === ss ? '' : ss;
-    botoesAlt.forEach(o => o.setAttribute('aria-pressed', estado.alt[o.dataset.letra] === o.dataset.ss));
-    montar(texto.textContent);
-  }));
+  const atualizarBotoes = () => botoesAlt.forEach(o => {
+    const alvo = letrasAlvo(o.dataset.letra);
+    o.setAttribute('aria-pressed', alvo.length > 0 && alvo.every(i => alts[i] === o.dataset.ss));
+  });
+  botoesAlt.forEach(b => {
+    b.addEventListener('mousedown', e => e.preventDefault());  // não tira o foco nem a seleção do texto
+    b.addEventListener('click', () => {
+      const { letra, ss } = b.dataset;
+      const alvo = letrasAlvo(letra);
+      if (!alvo.length) { dica.classList.add('pisca'); setTimeout(() => dica.classList.remove('pisca'), 700); return; }
+      const todas = alvo.every(i => alts[i] === ss);
+      alvo.forEach(i => alts[i] = todas ? '' : ss);  // clicar de novo volta à letra normal
+      const sel = selecao; montar(); if (sel) marcar(sel);
+      atualizarBotoes();
+    });
+  });
+  const dica = document.querySelector('.dica');
 
   desenhar();
 </script>
