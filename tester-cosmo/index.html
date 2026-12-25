@@ -65,6 +65,19 @@
   .paleta.aberta { display: flex; }
   .paleta button { width: 22px; height: 22px; border: 1px solid rgba(0,0,0,.2); background: var(--c); cursor: pointer; padding: 0; }
 
+  /* variações de letra: botões desenhados com a própria letra alternativa */
+  .variacoes { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .variacoes div { display: flex; gap: 6px; }
+  .variacoes button {
+    width: 30px; height: 30px; padding: 0; cursor: pointer; color: inherit; background: transparent;
+    border: 1px solid color-mix(in srgb, var(--ui) 45%, transparent);
+    font: 20px/1 'Cosmo', serif;
+  }
+  .variacoes button[aria-pressed="true"] { border-color: var(--ui); background: color-mix(in srgb, var(--ui) 12%, transparent); }
+  /* (o atalho "font" dos botões zera o font-feature-settings, por isso o seletor mais forte) */
+  .ss01, .variacoes button.ss01 { font-feature-settings: "ss01"; }
+  .ss02, .variacoes button.ss02 { font-feature-settings: "ss02"; }
+
   /* área do texto */
   .palco { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; overflow: hidden; }
   .caixa { position: relative; max-width: 100%; padding: 6px 14px; outline: 1px solid transparent; }
@@ -108,6 +121,12 @@
     <button type="button" data-al="right" title="Align right"><svg viewBox="0 0 24 16"><path d="M0 2h24M8 8h16M4 14h20" stroke="currentColor" stroke-width="2"/></svg></button>
   </div>
 
+  <div class="variacoes"><span data-t="alt">Alternates:</span><div>
+    <button type="button" class="ss01" data-letra="M" data-ss="ss01" aria-pressed="false" title="Alternate M">M</button>
+    <button type="button" class="ss01" data-letra="O" data-ss="ss01" aria-pressed="false" title="Alternate O 1">O</button>
+    <button type="button" class="ss02" data-letra="O" data-ss="ss02" aria-pressed="false" title="Alternate O 2">O</button>
+  </div></div>
+
   <div class="cor"><span data-t="text">Text Color</span><button type="button" class="amostra-cor" data-alvo="texto"></button><div class="paleta"></div></div>
   <div class="cor"><span data-t="bg">Background Color</span><button type="button" class="amostra-cor" data-alvo="fundo"></button><div class="paleta"></div></div>
 </aside>
@@ -123,13 +142,13 @@
   const pt = new URLSearchParams(location.search).get('lang') === 'pt';
   if (pt) {
     document.documentElement.lang = 'pt-BR';
-    const t = { size: 'Tamanho:', leading: 'Entrelinha:', tracking: 'Espaçamento:', text: 'Cor do texto', bg: 'Cor do fundo' };
+    const t = { size: 'Tamanho:', leading: 'Entrelinha:', tracking: 'Espaçamento:', text: 'Cor do texto', bg: 'Cor do fundo', alt: 'Alternativas:' };
     document.querySelectorAll('[data-t]').forEach(e => e.textContent = t[e.dataset.t]);
   }
 
   const CORES = ['#FF6CA4', '#BC467C', '#FEB938', '#7FEFC7', '#86ADF2', '#FDE8EE', '#FFFFFF', '#2A2A2A'];
   const corpo = document.body, texto = document.querySelector('.texto'), caixa = document.querySelector('.caixa');
-  const estado = { tamanho: 120, entrelinha: 'auto', espaco: 0, alinhar: 'center', texto: '#FF6CA4', fundo: '#FDE8EE' };
+  const estado = { tamanho: 120, entrelinha: 'auto', espaco: 0, alinhar: 'center', alt: { M: '', O: '' }, texto: '#FF6CA4', fundo: '#FDE8EE' };
   if (innerWidth < 700) estado.tamanho = 96;
 
   // opções dos menus
@@ -205,19 +224,49 @@
   texto.addEventListener('blur', () => modo('selecionar'));
 
   // a fonte só tem A–Z, vírgula, ponto, espaço e "•": o resto some e tudo vira caixa alta
-  const filtrar = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z ,.•\n]/g, '');
-  texto.addEventListener('input', () => {
-    const atual = texto.innerText, limpo = filtrar(atual);
-    if (limpo === atual) return;
-    // guarda a posição do cursor, descontando o que foi removido antes dele
-    const s = getSelection(), r = s.getRangeAt(0).cloneRange();
-    r.setStart(texto, 0);
-    const pos = filtrar(r.toString()).length;
-    texto.textContent = limpo;
-    const no = texto.firstChild; if (!no) return;
-    const nr = document.createRange(); nr.setStart(no, Math.min(pos, no.length)); nr.collapse(true);
-    s.removeAllRanges(); s.addRange(nr);
-  });
+  const filtrar = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z ,.•]/g, '');
+  // o texto é redesenhado letra por letra: cada M ou O com variação ganha um <span> com o ss01/ss02
+  const montar = str => {
+    texto.textContent = '';
+    let solto = '';
+    const soltar = () => { if (solto) { texto.append(solto); solto = ''; } };
+    for (const ch of str) {
+      const ss = estado.alt[ch];
+      if (ss) { soltar(); const sp = document.createElement('span'); sp.className = ss; sp.textContent = ch; texto.append(sp); }
+      else solto += ch;
+    }
+    soltar();
+  };
+  // posição do cursor contada em letras (funciona com o texto dividido em vários pedaços)
+  const lerCursor = () => {
+    const s = getSelection(); if (!s.rangeCount || !texto.contains(s.anchorNode)) return null;
+    const r = s.getRangeAt(0).cloneRange(); r.setStart(texto, 0); return r.toString();
+  };
+  const porCursor = pos => {
+    const andar = document.createTreeWalker(texto, NodeFilter.SHOW_TEXT);
+    let no, resta = pos;
+    while ((no = andar.nextNode())) {
+      if (resta <= no.length) { const r = document.createRange(); r.setStart(no, resta); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return; }
+      resta -= no.length;
+    }
+  };
+  const redesenhar = () => {
+    const antes = lerCursor();
+    const limpo = filtrar(texto.textContent);
+    montar(limpo);
+    if (antes !== null) porCursor(filtrar(antes).length);
+  };
+  texto.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });  // uma linha só (quebra sozinha)
+  texto.addEventListener('input', redesenhar);
+
+  // botões de variação: o M liga/desliga; os dois O se alternam (só um por vez)
+  const botoesAlt = [...document.querySelectorAll('.variacoes button')];
+  botoesAlt.forEach(b => b.addEventListener('click', () => {
+    const { letra, ss } = b.dataset;
+    estado.alt[letra] = estado.alt[letra] === ss ? '' : ss;
+    botoesAlt.forEach(o => o.setAttribute('aria-pressed', estado.alt[o.dataset.letra] === o.dataset.ss));
+    montar(texto.textContent);
+  }));
 
   desenhar();
 </script>
