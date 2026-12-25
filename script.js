@@ -393,8 +393,8 @@ const projetos = [
     imagens: [
       'imagens/projetos/ama/video-logo.mp4',                          // animação do logo (100%)
       { src: 'imagens/projetos/ama/fotos-02.jpg', largura: 90 },        // pôsteres
-      { src: 'imagens/projetos/ama/area-seguranca.jpg', largura: 60 },  // área de segurança
       { src: 'imagens/projetos/ama/video-tipografia.mp4', largura: 50 },
+      { src: 'imagens/projetos/ama/area-seguranca.jpg', largura: 60 },  // área de segurança
       { src: 'imagens/projetos/ama/video-paleta.mp4', largura: 70 },
       { src: 'imagens/projetos/ama/fotos-03.jpg', largura: 90 },        // aplicações
       { src: 'imagens/projetos/ama/fotos-04.jpg', largura: 90 }         // van
