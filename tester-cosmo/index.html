@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosmo Font — Type Tester</title>
+<style>
+  @font-face { font-family: 'Cosmo'; src: url('/fontes/Cosmo-Regular.otf') format('opentype'); font-display: swap; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; padding: 24px; }
+  .testador { padding: 28px 32px 36px; border: 1px solid #FF568D; border-radius: 10px; }
+  .controles { display: flex; gap: 40px; align-items: flex-end; flex-wrap: wrap; padding-bottom: 24px; border-bottom: 1px solid #FF568D; }
+  .controles label, .cores { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #777; }
+  .controles b { font-weight: 400; color: #222; margin-left: 6px; }
+  .campo { flex: 1 1 280px; }
+  .campo input { font: inherit; font-size: 16px; color: #222; padding: 10px 12px; border: 1px solid #FF568D; border-radius: 6px; outline: none; }
+  .cores div { display: flex; gap: 8px; padding: 3px 0; }
+  .bolinha { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid transparent; background: var(--c); box-shadow: 0 0 0 1px rgba(0,0,0,.12) inset; cursor: pointer; transition: transform .15s ease; }
+  .bolinha:hover { transform: scale(1.12); }
+  .bolinha[aria-checked="true"] { border-color: #fff; box-shadow: 0 0 0 2px #FF568D; }
+  .tamanho { flex: 0 1 260px; }
+  .tamanho input { width: 100%; accent-color: #FF568D; }
+  .amostra { margin: 28px 0 0; font-family: 'Cosmo', serif; line-height: 1.1; overflow-wrap: anywhere; min-height: 1.1em; }
+  @media (max-width: 600px) { body { padding: 12px; } .testador { padding: 20px 18px 24px; } .controles { gap: 20px; } }
+</style>
+</head>
+<body>
+<div class="testador">
+  <div class="controles">
+    <label class="campo"><span data-t="type">Type here</span><input type="text" spellcheck="false" autocomplete="off" maxlength="120"></label>
+    <div class="cores" role="radiogroup"><span data-t="color">Color</span><div></div></div>
+    <label class="tamanho"><span><span data-t="size">Size</span> <b></b></span><input type="range" min="16" max="220" step="1"></label>
+  </div>
+  <p class="amostra"></p>
+</div>
+<script>
+  // ?lang=pt deixa os rótulos em português
+  const pt = new URLSearchParams(location.search).get('lang') === 'pt';
+  if (pt) {
+    document.documentElement.lang = 'pt-BR';
+    const t = { type: 'Escreva aqui', color: 'Cor', size: 'Tamanho' };
+    document.querySelectorAll('[data-t]').forEach(e => e.textContent = t[e.dataset.t]);
+  }
+  const CORES = [
+    ['#BC467C', 'Vinho', 'Wine'], ['#FF6CA4', 'Rosa', 'Pink'], ['#FEB938', 'Laranja', 'Orange'],
+    ['#7FEFC7', 'Verde-água', 'Aqua'], ['#86ADF2', 'Azul', 'Blue']
+  ];
+  let texto = 'A COSMOPOLITAN PLEASE', tamanho = innerWidth < 600 ? 40 : 72, cor = CORES[0][0];
+  // a fonte só tem A–Z, vírgula, ponto, espaço e "•"
+  const filtrar = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z ,.•]/g, '');
+  const campo = document.querySelector('.campo input'), faixa = document.querySelector('.tamanho input');
+  const amostra = document.querySelector('.amostra'), numero = document.querySelector('b');
+  const grupo = document.querySelector('.cores div');
+  if (innerWidth < 600) faixa.max = 120;
+  grupo.innerHTML = CORES.map(([c, p, e]) => `<button type="button" role="radio" class="bolinha" data-cor="${c}" style="--c:${c}" aria-label="${pt ? p : e}" title="${pt ? p : e}"></button>`).join('');
+  const bolinhas = [...grupo.children];
+  const atualizar = () => {
+    amostra.style.color = cor;
+    bolinhas.forEach(b => b.setAttribute('aria-checked', b.dataset.cor === cor));
+    amostra.textContent = texto || ' ';
+    amostra.style.fontSize = tamanho + 'px';
+    numero.textContent = tamanho;
+  };
+  campo.value = texto; faixa.value = tamanho;
+  campo.addEventListener('input', () => {
+    const pos = campo.selectionStart, antes = campo.value, limpo = filtrar(antes);
+    if (limpo !== antes) { campo.value = limpo; const n = filtrar(antes.slice(0, pos)).length; campo.setSelectionRange(n, n); }
+    texto = campo.value; atualizar();
+  });
+  faixa.addEventListener('input', () => { tamanho = +faixa.value; atualizar(); });
+  bolinhas.forEach(b => b.addEventListener('click', () => { cor = b.dataset.cor; atualizar(); }));
+  atualizar();
+</script>
+</body>
+</html>
