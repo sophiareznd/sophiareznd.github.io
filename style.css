@@ -1324,9 +1324,10 @@ html.lenis, html.lenis body { height: auto; }
     width: 75%;
   }
 
-  /* no celular, larguras pequenas dobram para continuarem visíveis */
+  /* no celular, as larguras ficam mais próximas de 100%, mas continuam diferentes entre si
+     (100→100, 90→95, 70→85, 60→80, 50→75, 40→70) */
   .exp-largura {
-    width: min(75%, calc(var(--largura) * 2));
+    width: calc(50% + var(--largura) / 2);
   }
 
   .exp-largura.exp-par-alinhado {
