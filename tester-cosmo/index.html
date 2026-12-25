@@ -7,70 +7,204 @@
 <style>
   @font-face { font-family: 'Cosmo'; src: url('/fontes/Cosmo-Regular.otf') format('opentype'); font-display: swap; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: #fff; }
-  body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #222; padding: 24px; }
-  .testador { padding: 28px 32px 36px; border: 1px solid #FF568D; border-radius: 10px; }
-  .controles { display: flex; gap: 40px; align-items: flex-end; flex-wrap: wrap; padding-bottom: 24px; border-bottom: 1px solid #FF568D; }
-  .controles label, .cores { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #777; }
-  .controles b { font-weight: 400; color: #222; margin-left: 6px; }
-  .campo { flex: 1 1 280px; }
-  .campo input { font: inherit; font-size: 16px; color: #222; padding: 10px 12px; border: 1px solid #FF568D; border-radius: 6px; outline: none; }
-  .cores div { display: flex; gap: 8px; padding: 3px 0; }
-  .bolinha { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid transparent; background: var(--c); box-shadow: 0 0 0 1px rgba(0,0,0,.12) inset; cursor: pointer; transition: transform .15s ease; }
-  .bolinha:hover { transform: scale(1.12); }
-  .bolinha[aria-checked="true"] { border-color: #fff; box-shadow: 0 0 0 2px #FF568D; }
-  .tamanho { flex: 0 1 260px; }
-  .tamanho input { width: 100%; accent-color: #FF568D; }
-  .amostra { margin: 28px 0 0; font-family: 'Cosmo', serif; line-height: 1.1; overflow-wrap: anywhere; min-height: 1.1em; }
-  @media (max-width: 600px) { body { padding: 12px; } .testador { padding: 20px 18px 24px; } .controles { gap: 20px; } }
+  html, body { margin: 0; height: 100%; }
+  body {
+    --fundo: #FF6CA4; --texto: #FDE8EE;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #2a2a2a; background: var(--fundo);
+    display: flex; min-height: 100vh; overflow: hidden;
+    transition: background .25s ease;
+  }
+
+  /* painel da esquerda: o mesmo fundo, um pouco mais escuro */
+  .painel {
+    flex: 0 0 260px; padding: 32px 36px;
+    background: color-mix(in srgb, var(--fundo) 88%, #000);
+    display: flex; flex-direction: column; gap: 28px;
+    transition: background .25s ease;
+  }
+  .ferramentas { display: flex; gap: 12px; }
+  .ferramentas button {
+    flex: 1; height: 48px; font: inherit; font-size: 20px; color: inherit;
+    background: transparent; border: 1px solid rgba(0,0,0,.25); cursor: pointer;
+  }
+  .ferramentas button[aria-pressed="true"] { border-color: #2a2a2a; }
+  .ferramentas svg { width: 14px; height: 14px; vertical-align: -1px; }
+
+  .linhas { display: flex; flex-direction: column; }
+  .linha {
+    display: flex; justify-content: space-between; align-items: center;
+    height: 46px; font-size: 14px; border-bottom: 1px solid rgba(0,0,0,.18);
+  }
+  .linha select {
+    font: inherit; color: inherit; background: transparent; border: 0; outline: 0;
+    appearance: none; -webkit-appearance: none; text-align: right; text-align-last: right;
+    padding-right: 18px; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%232a2a2a' stroke-width='1.6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right center;
+  }
+
+  .alinhar { display: flex; justify-content: space-between; padding: 4px 0; }
+  .alinhar button { background: none; border: 0; padding: 4px; cursor: pointer; opacity: .35; }
+  .alinhar button[aria-pressed="true"] { opacity: 1; }
+  .alinhar svg { width: 24px; height: 16px; display: block; }
+
+  .cor { position: relative; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+  .amostra-cor {
+    width: 26px; height: 26px; border: 1px solid rgba(0,0,0,.35); background: var(--c); cursor: pointer; padding: 0;
+  }
+  .paleta {
+    position: absolute; right: 0; bottom: 34px; z-index: 5; display: none; gap: 6px; padding: 8px;
+    background: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.18);
+  }
+  .paleta.aberta { display: flex; }
+  .paleta button { width: 22px; height: 22px; border: 1px solid rgba(0,0,0,.2); background: var(--c); cursor: pointer; padding: 0; }
+
+  /* área do texto */
+  .palco { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px; overflow: hidden; }
+  .caixa { position: relative; max-width: 100%; padding: 6px 14px; outline: 1px solid transparent; }
+  .selecionado .caixa { outline-color: color-mix(in srgb, var(--texto) 70%, transparent); }
+  .alca {
+    position: absolute; width: 8px; height: 8px; background: var(--texto); display: none;
+    transform: translate(-50%, -50%);
+  }
+  .selecionado .alca { display: block; }
+  .texto {
+    font-family: 'Cosmo', serif; color: var(--texto); outline: 0;
+    white-space: pre-wrap; overflow-wrap: anywhere; caret-color: var(--texto);
+    transition: color .25s ease;
+  }
+
+  @media (max-width: 700px) {
+    body { flex-direction: column; overflow: auto; }
+    .painel { flex: none; padding: 20px; gap: 18px; }
+    .palco { min-height: 300px; padding: 24px; }
+  }
 </style>
 </head>
-<body>
-<div class="testador">
-  <div class="controles">
-    <label class="campo"><span data-t="type">Type here</span><input type="text" spellcheck="false" autocomplete="off" maxlength="120"></label>
-    <div class="cores" role="radiogroup"><span data-t="color">Color</span><div></div></div>
-    <label class="tamanho"><span><span data-t="size">Size</span> <b></b></span><input type="range" min="16" max="220" step="1"></label>
+<body class="selecionado">
+<aside class="painel">
+  <div class="ferramentas">
+    <button type="button" id="editar" aria-pressed="false" title="Edit text">T+</button>
+    <button type="button" id="selecionar" aria-pressed="true" title="Select">
+      <svg viewBox="0 0 14 14"><path d="M2 1l9 6.5-4 .7 2.3 4.3-1.6.8L5.4 9 2 11.8z" fill="#2a2a2a"/></svg>
+    </button>
   </div>
-  <p class="amostra"></p>
-</div>
+
+  <div class="linhas">
+    <label class="linha"><span data-t="size">Size:</span><select id="tamanho"></select></label>
+    <label class="linha"><span data-t="leading">Leading:</span><select id="entrelinha"></select></label>
+    <label class="linha"><span data-t="tracking">Tracking:</span><select id="espaco"></select></label>
+  </div>
+
+  <div class="alinhar" role="group">
+    <button type="button" data-al="left" title="Align left"><svg viewBox="0 0 24 16"><path d="M0 2h24M0 8h16M0 14h20" stroke="#2a2a2a" stroke-width="2"/></svg></button>
+    <button type="button" data-al="center" title="Align center"><svg viewBox="0 0 24 16"><path d="M0 2h24M4 8h16M2 14h20" stroke="#2a2a2a" stroke-width="2"/></svg></button>
+    <button type="button" data-al="right" title="Align right"><svg viewBox="0 0 24 16"><path d="M0 2h24M8 8h16M4 14h20" stroke="#2a2a2a" stroke-width="2"/></svg></button>
+  </div>
+
+  <div class="cor"><span data-t="text">Text Color</span><button type="button" class="amostra-cor" data-alvo="texto"></button><div class="paleta"></div></div>
+  <div class="cor"><span data-t="bg">Background Color</span><button type="button" class="amostra-cor" data-alvo="fundo"></button><div class="paleta"></div></div>
+</aside>
+
+<main class="palco">
+  <div class="caixa">
+    <div class="texto" contenteditable="plaintext-only" spellcheck="false">COSMO</div>
+  </div>
+</main>
+
 <script>
   // ?lang=pt deixa os rótulos em português
   const pt = new URLSearchParams(location.search).get('lang') === 'pt';
   if (pt) {
     document.documentElement.lang = 'pt-BR';
-    const t = { type: 'Escreva aqui', color: 'Cor', size: 'Tamanho' };
+    const t = { size: 'Tamanho:', leading: 'Entrelinha:', tracking: 'Espaçamento:', text: 'Cor do texto', bg: 'Cor do fundo' };
     document.querySelectorAll('[data-t]').forEach(e => e.textContent = t[e.dataset.t]);
   }
-  const CORES = [
-    ['#BC467C', 'Vinho', 'Wine'], ['#FF6CA4', 'Rosa', 'Pink'], ['#FEB938', 'Laranja', 'Orange'],
-    ['#7FEFC7', 'Verde-água', 'Aqua'], ['#86ADF2', 'Azul', 'Blue']
-  ];
-  let texto = 'A COSMOPOLITAN PLEASE', tamanho = innerWidth < 600 ? 40 : 72, cor = CORES[0][0];
-  // a fonte só tem A–Z, vírgula, ponto, espaço e "•"
-  const filtrar = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z ,.•]/g, '');
-  const campo = document.querySelector('.campo input'), faixa = document.querySelector('.tamanho input');
-  const amostra = document.querySelector('.amostra'), numero = document.querySelector('b');
-  const grupo = document.querySelector('.cores div');
-  if (innerWidth < 600) faixa.max = 120;
-  grupo.innerHTML = CORES.map(([c, p, e]) => `<button type="button" role="radio" class="bolinha" data-cor="${c}" style="--c:${c}" aria-label="${pt ? p : e}" title="${pt ? p : e}"></button>`).join('');
-  const bolinhas = [...grupo.children];
-  const atualizar = () => {
-    amostra.style.color = cor;
-    bolinhas.forEach(b => b.setAttribute('aria-checked', b.dataset.cor === cor));
-    amostra.textContent = texto || ' ';
-    amostra.style.fontSize = tamanho + 'px';
-    numero.textContent = tamanho;
+
+  const CORES = ['#FF6CA4', '#BC467C', '#FEB938', '#7FEFC7', '#86ADF2', '#FDE8EE', '#FFFFFF', '#2A2A2A'];
+  const corpo = document.body, texto = document.querySelector('.texto'), caixa = document.querySelector('.caixa');
+  const estado = { tamanho: 160, entrelinha: 'auto', espaco: 0, alinhar: 'center', texto: '#FDE8EE', fundo: '#FF6CA4' };
+  if (innerWidth < 700) estado.tamanho = 96;
+
+  // opções dos menus
+  const preencher = (sel, valores, rotulo) => {
+    sel.innerHTML = valores.map(v => `<option value="${v}">${rotulo(v)}</option>`).join('');
   };
-  campo.value = texto; faixa.value = tamanho;
-  campo.addEventListener('input', () => {
-    const pos = campo.selectionStart, antes = campo.value, limpo = filtrar(antes);
-    if (limpo !== antes) { campo.value = limpo; const n = filtrar(antes.slice(0, pos)).length; campo.setSelectionRange(n, n); }
-    texto = campo.value; atualizar();
+  const tamanho = document.getElementById('tamanho'), entrelinha = document.getElementById('entrelinha'), espaco = document.getElementById('espaco');
+  preencher(tamanho, [24, 36, 48, 64, 72, 96, 120, 140, 160, 200, 240, 300], v => v + 'pt');
+  preencher(entrelinha, ['auto', 0.8, 0.9, 1, 1.1, 1.2, 1.4, 1.6], v => v === 'auto' ? 'Auto' : Math.round(v * 100) + '%');
+  preencher(espaco, [-100, -50, -25, 0, 25, 50, 100, 200], v => (v > 0 ? '+' : '') + v);
+
+  // alças da caixa de seleção (cantos e meios)
+  [[0,0],[50,0],[100,0],[0,50],[100,50],[0,100],[50,100],[100,100]].forEach(([x, y]) => {
+    const a = document.createElement('span'); a.className = 'alca'; a.style.left = x + '%'; a.style.top = y + '%'; caixa.appendChild(a);
   });
-  faixa.addEventListener('input', () => { tamanho = +faixa.value; atualizar(); });
-  bolinhas.forEach(b => b.addEventListener('click', () => { cor = b.dataset.cor; atualizar(); }));
-  atualizar();
+
+  const desenhar = () => {
+    texto.style.fontSize = estado.tamanho + 'px';
+    texto.style.lineHeight = estado.entrelinha === 'auto' ? '1.1' : estado.entrelinha;
+    texto.style.letterSpacing = (estado.espaco / 1000) + 'em';
+    texto.style.textAlign = estado.alinhar;
+    corpo.style.setProperty('--texto', estado.texto);
+    corpo.style.setProperty('--fundo', estado.fundo);
+    tamanho.value = estado.tamanho; entrelinha.value = estado.entrelinha; espaco.value = estado.espaco;
+    document.querySelectorAll('[data-al]').forEach(b => b.setAttribute('aria-pressed', b.dataset.al === estado.alinhar));
+    document.querySelectorAll('.amostra-cor').forEach(b => b.style.setProperty('--c', estado[b.dataset.alvo]));
+  };
+
+  tamanho.addEventListener('change', () => { estado.tamanho = +tamanho.value; desenhar(); });
+  entrelinha.addEventListener('change', () => { estado.entrelinha = entrelinha.value === 'auto' ? 'auto' : +entrelinha.value; desenhar(); });
+  espaco.addEventListener('change', () => { estado.espaco = +espaco.value; desenhar(); });
+  document.querySelectorAll('[data-al]').forEach(b => b.addEventListener('click', () => { estado.alinhar = b.dataset.al; desenhar(); }));
+
+  // cores: cada amostra abre uma paleta com as cores da Cosmo
+  document.querySelectorAll('.cor').forEach(bloco => {
+    const botao = bloco.querySelector('.amostra-cor'), paleta = bloco.querySelector('.paleta');
+    paleta.innerHTML = CORES.map(c => `<button type="button" style="--c:${c}" data-c="${c}" title="${c}"></button>`).join('');
+    botao.addEventListener('click', e => {
+      e.stopPropagation();
+      document.querySelectorAll('.paleta').forEach(p => p !== paleta && p.classList.remove('aberta'));
+      paleta.classList.toggle('aberta');
+    });
+    paleta.addEventListener('click', e => {
+      const c = e.target.dataset.c; if (!c) return;
+      estado[botao.dataset.alvo] = c; paleta.classList.remove('aberta'); desenhar();
+    });
+  });
+  document.addEventListener('click', () => document.querySelectorAll('.paleta').forEach(p => p.classList.remove('aberta')));
+
+  // ferramentas: T+ edita o texto, a seta mostra a caixa de seleção
+  const editar = document.getElementById('editar'), selecionar = document.getElementById('selecionar');
+  const modo = m => {
+    editar.setAttribute('aria-pressed', m === 'editar'); selecionar.setAttribute('aria-pressed', m === 'selecionar');
+    corpo.classList.toggle('selecionado', m === 'selecionar');
+  };
+  editar.addEventListener('click', () => {
+    modo('editar'); texto.focus();
+    const r = document.createRange(); r.selectNodeContents(texto); r.collapse(false);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  });
+  selecionar.addEventListener('click', () => { modo('selecionar'); texto.blur(); });
+  texto.addEventListener('focus', () => modo('editar'));
+  texto.addEventListener('blur', () => modo('selecionar'));
+
+  // a fonte só tem A–Z, vírgula, ponto, espaço e "•": o resto some e tudo vira caixa alta
+  const filtrar = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z ,.•\n]/g, '');
+  texto.addEventListener('input', () => {
+    const atual = texto.innerText, limpo = filtrar(atual);
+    if (limpo === atual) return;
+    // guarda a posição do cursor, descontando o que foi removido antes dele
+    const s = getSelection(), r = s.getRangeAt(0).cloneRange();
+    r.setStart(texto, 0);
+    const pos = filtrar(r.toString()).length;
+    texto.textContent = limpo;
+    const no = texto.firstChild; if (!no) return;
+    const nr = document.createRange(); nr.setStart(no, Math.min(pos, no.length)); nr.collapse(true);
+    s.removeAllRanges(); s.addRange(nr);
+  });
+
+  desenhar();
 </script>
 </body>
 </html>
