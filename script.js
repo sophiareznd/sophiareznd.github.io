@@ -237,11 +237,11 @@ const projetos = [
       'imagens/projetos/kitkat/video-sugar-rush-faixa.mp4',
       'imagens/projetos/kitkat/video-produtos.mp4',
       { src: 'imagens/projetos/kitkat/video-sugar-rush-quadrado.mp4', largura: 66.67 },
-      'imagens/projetos/kitkat/fotos-06.jpg',
-      'imagens/projetos/kitkat/fotos-07.jpg',
-      'imagens/projetos/kitkat/fotos-08.jpg',
+      { src: 'imagens/projetos/kitkat/fotos-06.jpg', largura: 80 },
+      { src: 'imagens/projetos/kitkat/fotos-07.jpg', largura: 90 },
+      { src: 'imagens/projetos/kitkat/fotos-08.jpg', largura: 70 },
       { par: ['imagens/projetos/kitkat/video-rush-break-anel.mp4', 'imagens/projetos/kitkat/video-sabores.mp4'], largura: 100 },  // lado a lado
-      'imagens/projetos/kitkat/fotos-03.jpg'
+      { src: 'imagens/projetos/kitkat/fotos-03.jpg', largura: 50 }
     ]
   },
   {
