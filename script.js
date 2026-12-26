@@ -1424,3 +1424,23 @@ atualizarBotaoModo();
   abrirRota(location.pathname);
   restaurandoHistorico = false;
 })();
+
+// proteção das imagens e vídeos: sem botão direito, sem arrastar e sem "baixar" na barra dos vídeos
+// (não impede quem sabe usar o inspecionar, mas tira os caminhos fáceis de salvar)
+(() => {
+  const midia = el => el && el.closest && el.closest('img, video, picture, svg image, .exp-linha, .lightbox, #lightbox');
+  document.addEventListener('contextmenu', e => { if (midia(e.target)) e.preventDefault(); });
+  document.addEventListener('dragstart', e => { if (midia(e.target)) e.preventDefault(); });
+  const travarVideo = v => {
+    v.setAttribute('controlslist', 'nodownload noplaybackrate');
+    v.disablePictureInPicture = true;
+    v.setAttribute('disablepictureinpicture', '');
+    v.setAttribute('disableremoteplayback', '');
+  };
+  document.querySelectorAll('video').forEach(travarVideo);
+  new MutationObserver(muds => muds.forEach(m => m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1) return;
+    if (n.tagName === 'VIDEO') travarVideo(n);
+    else n.querySelectorAll && n.querySelectorAll('video').forEach(travarVideo);
+  }))).observe(document.documentElement, { childList: true, subtree: true });
+})();
