@@ -234,12 +234,13 @@ const projetos = [
     descricao: 'KitKat Sugar Rush é uma linha de produto desenvolvida a partir de um briefing real da Nestlé, apresentado na ESPM. O desafio era criar uma linha ValueUp para o varejo com identidade visual voltada para a geração Z, respeitando as diretrizes e os valores da marca.<br><br>O conceito parte da adrenalina do açúcar como experiência sensorial: halftone, círculos vibrantes e fotografias reais das sobremesas criam um apelo visual imediato que equilibra energia e refinamento. O sistema se expande da embalagem individual ao tablete, ao PDV e à comunicação OOH.',
     descricao_en: 'KitKat Sugar Rush is a product line developed from a real Nestlé brief presented at ESPM. The challenge was to create a ValueUp line for retail with a visual identity aimed at Generation Z, while respecting the brand\'s guidelines and values.<br><br>The concept stems from the adrenaline of sugar as a sensory experience: halftone patterns, vibrant circles, and real photographs of the desserts create immediate visual appeal that balances energy and refinement. The system expands from individual packaging to the tablet, POS, and OOH communication.',
     imagens: [
-      'imagens/projetos/kitkat/fotos-01.jpg',
-      'imagens/projetos/kitkat/fotos-02.jpg',
+      'imagens/projetos/kitkat/video-sugar-rush-faixa.mp4',
+      'imagens/projetos/kitkat/video-produtos.mp4',
       { src: 'imagens/projetos/kitkat/video-sugar-rush-quadrado.mp4', largura: 66.67 },
       'imagens/projetos/kitkat/fotos-06.jpg',
       'imagens/projetos/kitkat/fotos-07.jpg',
       'imagens/projetos/kitkat/fotos-08.jpg',
+      { par: ['imagens/projetos/kitkat/video-rush-break-anel.mp4', 'imagens/projetos/kitkat/video-sabores.mp4'], largura: 100 },  // lado a lado
       'imagens/projetos/kitkat/fotos-03.jpg'
     ]
   },
